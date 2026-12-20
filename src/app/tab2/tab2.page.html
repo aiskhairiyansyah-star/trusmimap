@@ -1,144 +1,100 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Schedule
-    </ion-title>
+<ion-header [translucent]="true" class="batik-header">
+  <ion-toolbar class="batik-toolbar">
+    <ion-title>Daftar Harga Batik</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/createpoint" aria-label="Tambah Data Batik">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="tab2-bg">
+  <ion-refresher slot="fixed" (ionRefresh)="loadBatik($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <ion-accordion-group>
+  <div class="top-controls">
+    <ion-searchbar
+      [(ngModel)]="kataKunci"
+      (ionClear)="resetFilter()"
+      placeholder="Cari batik, akun, atau lokasi..."
+      class="harga-search"
+    ></ion-searchbar>
 
-    <!-- SENIN -->
-    <ion-accordion value="first">
-      <ion-item slot="header">
-        <ion-label>Senin</ion-label>
-      </ion-item>
+    <div class="filter-row">
+      <button
+        type="button"
+        class="filter-chip"
+        *ngFor="let segmen of segmenList"
+        [class.active]="segmenAktif === segmen"
+        (click)="pilihSegmen(segmen)"
+      >
+        {{ segmen }}
+      </button>
+    </div>
 
-      <div class="ion-padding" slot="content">
-
-        <ion-item>
-          <ion-label>
-            <h2>Agama Islam</h2>
-            <p>09:00 - 10:40 | 2 SKS | C203 Filsafat</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Pancasila</h2>
-            <p>11:15 - 12:55 | 2 SKS | C203 Filsafat</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Kewarganegaraan</h2>
-            <p>13:00 - 14:40 | 2 SKS | Daring</p>
-          </ion-label>
-        </ion-item>
-
+    <div class="active-bar" *ngIf="kataKunci || segmenAktif !== 'Semua'">
+      <span>
+        Filter:
+        <strong>{{ kataKunci || 'Semua Toko' }}</strong>
+        <ng-container *ngIf="segmenAktif !== 'Semua'"> &bull; {{ segmenAktif }}</ng-container>
+      </span>
+      <div class="active-actions">
+        <button type="button" class="maps-toko" *ngIf="tokoAktif" (click)="bukaMapsToko()">
+          <ion-icon name="map-outline"></ion-icon>
+          Maps
+        </button>
+        <button type="button" class="edit-toko" *ngIf="tokoAktif" (click)="editToko()">
+          <ion-icon name="create-outline"></ion-icon>
+          Edit Toko
+        </button>
+        <button type="button" class="reset-link" (click)="resetFilter()">Reset</button>
       </div>
-    </ion-accordion>
+    </div>
+  </div>
 
+  <div *ngIf="isLoading && batikList.length === 0" class="ion-padding ion-text-center state-box">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat daftar harga batik...</p>
+  </div>
 
-    <!-- SELASA -->
-    <ion-accordion value="second">
-      <ion-item slot="header">
-        <ion-label>Selasa</ion-label>
-      </ion-item>
-
-      <div class="ion-padding" slot="content">
-
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum PGPBL</h2>
-            <p>11:00 - 13:00 | 2 SKS | Lab SIG A</p>
-          </ion-label>
-        </ion-item>
-
+  <div *ngIf="filteredBatik.length > 0; else emptyFiltered" class="catalog-grid">
+    <article class="product-card" *ngFor="let item of filteredBatik">
+      <div class="img-wrap" (click)="openDetail(item)">
+        <img [src]="item.foto" [alt]="item.nama" />
+        <span class="status-badge" [class.nonaktif]="isNonaktif(item.status)">
+          {{ item.segmen }}
+        </span>
       </div>
-    </ion-accordion>
 
+      <div class="product-body">
+        <div class="akun-kecil" (click)="openDetail(item)">{{ item.akunBatik }}</div>
+        <h3 class="nama-produk" (click)="openDetail(item)">{{ item.nama }}</h3>
+        <div class="varian-text">{{ item.kategori }} &bull; {{ item.kabupaten }}</div>
+        <div class="harga-text">
+          {{ item.harga > 0 ? ('Rp ' + (item.harga | number:'1.0-0')) : 'Hubungi Galeri' }}
+        </div>
 
-    <!-- RABU -->
-    <ion-accordion value="third">
-      <ion-item slot="header">
-        <ion-label>Rabu</ion-label>
-      </ion-item>
-
-      <div class="ion-padding" slot="content">
-
-        <ion-item>
-          <ion-label>
-            <h2>Ide Kreatif dan Kewirausahaan</h2>
-            <p>11:10 - 12:50 | 2 SKS | Hall</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum Sains Data Geospasial Lanjut</h2>
-            <p>13:00 - 16:00 | 3 SKS | Lab SIG A</p>
-          </ion-label>
-        </ion-item>
-
+        <div class="card-actions" *ngIf="!item.isSeed">
+          <button type="button" class="act-btn" (click)="editBatik(item)" aria-label="Edit">
+            <ion-icon name="create-outline"></ion-icon>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="act-btn danger" (click)="confirmDelete(item)" aria-label="Hapus">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
       </div>
-    </ion-accordion>
+    </article>
+  </div>
 
-
-    <!-- KAMIS -->
-    <ion-accordion value="fourth">
-      <ion-item slot="header">
-        <ion-label>Kamis</ion-label>
-      </ion-item>
-
-      <div class="ion-padding" slot="content">
-
-        <ion-item>
-          <ion-label>
-            <h2>Metodologi Penelitian</h2>
-            <p>11:10 - 12:50 | 2 SKS | Hall</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum Aplikasi SIG untuk Pemetaan Pesisir dan Kelautan</h2>
-            <p>13:00 - 15:00 | 3 SKS | Lab PJ A</p>
-          </ion-label>
-        </ion-item>
-
-      </div>
-    </ion-accordion>
-
-
-    <!-- JUMAT -->
-    <ion-accordion value="fifth">
-      <ion-item slot="header">
-        <ion-label>Jumat</ion-label>
-      </ion-item>
-
-      <div class="ion-padding" slot="content">
-
-        <ion-item>
-          <ion-label>
-            <h2>Bahasa Indonesia</h2>
-            <p>07:15 - 08:55 | 2 SKS | Soegondo 225</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum Aplikasi SIG untuk Sumber Daya Air</h2>
-            <p>13:00 - 15:00 | 2 SKS | Lab PJ A</p>
-          </ion-label>
-        </ion-item>
-
-      </div>
-    </ion-accordion>
-
-  </ion-accordion-group>
-
+  <ng-template #emptyFiltered>
+    <div class="ion-padding ion-text-center state-box">
+      <p>Tidak ada batik untuk filter ini.</p>
+      <button type="button" class="btn-tambah" (click)="resetFilter()">
+        TAMPILKAN SEMUA
+      </button>
+    </div>
+  </ng-template>
 </ion-content>

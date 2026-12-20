@@ -1,44 +1,88 @@
-
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar class="batik-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/maps"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/tab2"></ion-back-button>
     </ion-buttons>
-    <ion-title>Edit Point</ion-title>
+    <ion-title>{{ mode === 'toko' ? 'Pindah Lokasi Toko' : 'Edit Batik' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Edit Point</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="form-bg ion-padding">
+  <!-- ===== MODE TOKO: pindah lokasi ===== -->
+  <div class="toko-info" [hidden]="mode !== 'toko'">
+    <span class="toko-kicker">TOKO</span>
+    <h2>{{ namaToko }}</h2>
+  </div>
 
-  <div id="mapedit" style="height: 400px;"></div>
+  <ion-note class="peta-note" [hidden]="mode !== 'toko'">
+    Klik peta atau geser marker ke lokasi toko yang baru.
+  </ion-note>
+  <div id="mapedit" class="peta-box" style="height: 320px; width: 100%;" [hidden]="mode !== 'toko'"></div>
 
-  <ion-item>
-    <ion-label position="floating">Name</ion-label>
-    <ion-input [(ngModel)]="name"></ion-input>
-  </ion-item>
+  <ng-container *ngIf="mode === 'toko'">
+    <ion-item>
+      <ion-label position="stacked">Alamat / Blok</ion-label>
+      <ion-input [(ngModel)]="blok" placeholder="Contoh: Trusmi Kulon, Plered"></ion-input>
+    </ion-item>
 
-  <ion-item>
-    <ion-label position="floating">Coordinates</ion-label>
-    <ion-input [(ngModel)]="coordinates"></ion-input>
-  </ion-item>
+    <ion-note class="coord-note">Koordinat baru: {{ coordinates }}</ion-note>
 
-  <ion-item>
-    <ion-label position="stacked">Description</ion-label>
-    <ion-textarea
-      [(ngModel)]="description"
-      placeholder="Enter point description"
-      rows="4"
-      [autoGrow]="true">
-    </ion-textarea>
-  </ion-item>
+    <ion-button expand="full" class="btn-simpan" (click)="save()" [disabled]="menyimpan">
+      {{ menyimpan ? 'Menyimpan...' : 'Simpan Lokasi Baru' }}
+    </ion-button>
+  </ng-container>
 
-  <ion-button expand="full" (click)="save()">
-    Save
-  </ion-button>
+  <!-- ===== MODE BATIK: edit satu batik ===== -->
+  <ng-container *ngIf="mode === 'batik'">
+    <ion-item>
+      <ion-label position="stacked">Motif Batik</ion-label>
+      <ion-input [(ngModel)]="motif"></ion-input>
+    </ion-item>
 
+    <ion-item>
+      <ion-label position="stacked">Kategori</ion-label>
+      <ion-select [(ngModel)]="kategori" interface="popover">
+        <ion-select-option value="Batik Tulis">Batik Tulis</ion-select-option>
+        <ion-select-option value="Batik Cap">Batik Cap</ion-select-option>
+        <ion-select-option value="Kombinasi">Kombinasi</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Untuk</ion-label>
+      <ion-select [(ngModel)]="segmen" interface="popover">
+        <ion-select-option value="Anak-Anak">Anak-Anak</ion-select-option>
+        <ion-select-option value="Laki-Laki">Laki-Laki</ion-select-option>
+        <ion-select-option value="Perempuan">Perempuan</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Harga (Rp)</ion-label>
+      <ion-input type="number" [(ngModel)]="harga"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Status Stok</ion-label>
+      <ion-select [(ngModel)]="status" interface="popover">
+        <ion-select-option value="Tersedia">Tersedia</ion-select-option>
+        <ion-select-option value="Habis">Habis</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Deskripsi Singkat (opsional)</ion-label>
+      <ion-textarea [(ngModel)]="deskripsi" rows="3"></ion-textarea>
+    </ion-item>
+
+    <div class="foto-box">
+      <label class="foto-label" for="fotoEdit">Foto Batik</label>
+      <input id="fotoEdit" type="file" accept="image/*" (change)="onFotoDipilih($event)" />
+      <img *ngIf="foto" [src]="foto" alt="Foto batik" class="foto-preview" />
+    </div>
+
+    <ion-button expand="full" class="btn-simpan" (click)="save()" [disabled]="menyimpan">
+      {{ menyimpan ? 'Menyimpan...' : 'Simpan Perubahan' }}
+    </ion-button>
+  </ng-container>
 </ion-content>

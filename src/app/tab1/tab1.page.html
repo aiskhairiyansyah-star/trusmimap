@@ -1,44 +1,134 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      prodi
-    </ion-title>
+<ion-header [translucent]="true" class="batik-header">
+  <ion-toolbar class="batik-toolbar">
+    <ion-title>TrusmiMap</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="batik-bg">
+  <!-- Hero + Tombol Peta di Atas -->
+  <section class="hero-batik">
+    <img src="assets/icon/MOTIFBATIK.jpg" alt="Motif Mega Mendung" class="hero-img" />
+    <div class="hero-overlay">
+      <span class="hero-tag">CIREBON</span>
+      <h1>TrusmiMap</h1>
+      <p>Motif dan Galeri Batik Trusmi yang di perjual belikan.</p>
 
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Ais Khairiyansyah</ion-card-title>
-      <ion-card-subtitle>24/534996/SV/24127</ion-card-subtitle>
-    </ion-card-header>
+      <button type="button" class="btn-peta-top" (click)="goToMaps()">
+        <ion-icon name="map-outline"></ion-icon>
+        <span>Buka Peta Batik</span>
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </button>
+    </div>
+  </section>
 
-    <ion-card-content>
-      Kelas: B<br>
-      Departemen: Teknologi Kebumian<br>
-      Universitas: Universitas Gadjah Mada
-    </ion-card-content>
-  </ion-card>
+  <div class="content-wrap">
+    <!-- Profil Ringkas / Arsip & Kurasi -->
+    <div class="batik-card profile-card">
+      <div class="avatar-ring">
+        <img src="assets/icon/logologin.jpg" alt="Logo TrusmiMap" />
+      </div>
+      <div class="profile-info">
+        <div class="profile-label">ARSIP &amp; KURASI</div>
+        <h2>Sentra Batik Trusmi</h2>
+        <p>3 Galeri Aktif &bull; Motif Tulis, Cap &amp; Sogan</p>
+      </div>
+      <div class="profile-actions">
+        <button type="button" class="mini-btn" (click)="goToCreatePoint()">+ Galeri</button>
+        <button type="button" class="mini-btn ghost" (click)="goToList()">Sentra</button>
+      </div>
+    </div>
 
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button>
-      <ion-icon name="chevron-up-circle"></ion-icon>
-    </ion-fab-button>
+    <!-- Sorotan Motif Horizontal -->
+    <section class="block-sec">
+      <div class="section-head">
+        <h3> Beberapa Motif Terjual di Sentra Batik Trusmi</h3>
+        <span>Klik akun &rarr; Harga</span>
+      </div>
 
-    <ion-fab-list side="top">
-      <ion-fab-button>
-        <ion-icon name="document"></ion-icon>
-      </ion-fab-button>
+      <div class="showcase-row">
+        <article
+          class="showcase-card"
+          *ngFor="let item of daftarBatik"
+          (click)="bukaDataBatik(item)"
+        >
+          <img [src]="item.foto" [alt]="item.motif" />
+          <div class="showcase-body">
+            <strong>{{ item.motif }}</strong>
+            <small>{{ item.akunBatik }}</small>
+          </div>
+        </article>
+      </div>
+    </section>
 
-      <ion-fab-button>
-        <ion-icon name="color-palette"></ion-icon>
-      </ion-fab-button>
+    <!-- Koleksi Busana Batik: Laki-Laki, Perempuan, Anak-Anak -->
+    <section class="block-sec">
+      <div class="collection-head">
+        <span class="collection-kicker">COLLECTIONS</span>
+        <h3>The Pinnacle of Batik</h3>
+      </div>
 
-      <ion-fab-button>
-        <ion-icon name="globe"></ion-icon>
-      </ion-fab-button>
-    </ion-fab-list>
-  </ion-fab>
+      <div class="collection-grid">
+        <article
+          class="collection-card"
+          *ngFor="let col of koleksiSegmen"
+          (click)="pilihKoleksi(col.filterKey)"
+        >
+          <img [src]="col.foto" [alt]="col.judul" />
+          <div class="collection-scrim"></div>
+          <div class="collection-label">
+            <strong>{{ col.labelEn }}</strong>
+            <small>{{ col.labelId }}</small>
+          </div>
+        </article>
+      </div>
+    </section>
 
+    <!-- Pencarian & Filter -->
+    <ion-searchbar
+      [(ngModel)]="kataKunci"
+      placeholder="Cari motif atau akun batik..."
+      class="trusmi-search"
+    ></ion-searchbar>
+
+    <div class="motif-chips">
+      <button
+        type="button"
+        class="chip"
+        *ngFor="let kat of kategoriList"
+        [class.active]="kategoriAktif === kat"
+        (click)="pilihKategori(kat)"
+      >
+        {{ kat }}
+      </button>
+    </div>
+
+    <!-- Daftar Motif & Akun Batik (klik nama akun menuju Data Batik) -->
+    <div class="catalog-list">
+      <article class="batik-card catalog-card" *ngFor="let item of filteredBatik">
+        <img [src]="item.foto" [alt]="item.motif" class="thumb" />
+
+        <div class="catalog-meta">
+          <div class="title-row">
+            <h4>{{ item.motif }}</h4>
+            <span class="badge-kat">{{ item.kategori }}</span>
+          </div>
+
+          <button type="button" class="akun-link" (click)="bukaDataBatik(item)">
+            <ion-icon name="storefront-outline"></ion-icon>
+            <span>{{ item.akunBatik }}</span>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+
+          <p class="desc">{{ item.ringkasan }}</p>
+
+          <div class="foot-row">
+            <span class="harga">
+              Mulai {{ item.hargaMulai | currency:'IDR':'symbol-narrow':'1.0-0' }}
+            </span>
+            <span class="blok">{{ item.blok }}</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
 </ion-content>

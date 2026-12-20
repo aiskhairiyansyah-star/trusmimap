@@ -1,7 +1,21 @@
-
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { DataService } from '../data.service';
+import { Router } from '@angular/router';
+import { DataService, SpkluData } from '../data.service';
 import * as L from 'leaflet';
+
+interface NearestAnalysisResult {
+  nama: string;
+  kabupaten?: string;
+  daya?: number;
+  lat: number;
+  lng: number;
+  distanceMeters: number;
+  distanceKm: string;
+  inRange: boolean;
+}
+
+// Warna marker toko batik
+const WARNA_TOKO = '#9285f8';
 
 @Component({
   selector: 'app-maps',
@@ -11,7 +25,20 @@ import * as L from 'leaflet';
 })
 export class MapsPage implements OnInit, OnDestroy {
   private dataService = inject(DataService);
+  private router = inject(Router);
+
   map!: L.Map;
+  private markerLayer = L.layerGroup();
+  private bufferLayer = L.layerGroup();
+  private analysisLayer = L.layerGroup();
+  private ro?: ResizeObserver;
+  private sudahFit = false;
+
+  // Satu item = satu toko (nama toko, blok, koordinat)
+  private spkluItems: Array<SpkluData & { id: string; latNum: number; lngNum: number }> = [];
+  bufferRadius = 5000;
+  nearestResult: NearestAnalysisResult | null = null;
+  private lastUserLatLng: L.LatLng | null = null;
 
   constructor() {}
 
@@ -19,16 +46,12 @@ export class MapsPage implements OnInit, OnDestroy {
     if (!this.map) {
       setTimeout(() => {
         const mapElement = document.getElementById('map');
-
         if (!mapElement || this.map) {
           return;
         }
 
-        // Inisialisasi peta
-        this.map = L.map(mapElement).setView(
-          [-7.7956, 110.3695],
-          13
-        );
+        // Titik awal: area Trusmi, Cirebon (nanti otomatis menyesuaikan marker toko)
+        this.map = L.map(mapElement).setView([-6.7025, 108.5065], 16);
 
         const osm = L.tileLayer(
           'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -37,47 +60,61 @@ export class MapsPage implements OnInit, OnDestroy {
           }
         );
 
-        osm.addTo(this.map);
+        const esri = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          {
+            attribution: 'ESRI',
+          }
+        );
 
-        // Ambil data marker dari Firebase
+        osm.addTo(this.map);
+        L.control.layers({ OpenStreetMap: osm, 'Esri World Imagery': esri }).addTo(this.map);
+
+        this.bufferLayer.addTo(this.map);
+        this.markerLayer.addTo(this.map);
+        this.analysisLayer.addTo(this.map);
+
+        // Ukuran kotak peta bisa berubah saat tab ditampilkan
+        if (typeof ResizeObserver !== 'undefined') {
+          this.ro = new ResizeObserver(() => this.map?.invalidateSize());
+          this.ro.observe(mapElement);
+        }
+
         this.loadPoints();
       }, 100);
     }
   }
 
+  ionViewDidEnter(): void {
+    if (this.map) {
+      this.map.invalidateSize();
+      this.loadPoints();
+    }
+  }
+
+  onBufferChange(): void {
+    this.renderBufferCircles();
+    if (this.lastUserLatLng) {
+      this.computeNearestSpklu(this.lastUserLatLng);
+    }
+  }
+
   async loadPoints(): Promise<void> {
     try {
-      const data: any = await this.dataService.getPoints();
+      // Toko bawaan (koordinat tetap) + toko yang ditambah/dipindah lewat aplikasi
+      const daftarToko = await this.dataService.getDaftarToko();
+      this.markerLayer.clearLayers();
+      this.bufferLayer.clearLayers();
+      this.spkluItems = [];
 
-      console.log('Data Firebase:', data);
+      const titik: L.LatLngExpression[] = [];
 
-      if (!data) {
-        console.log('Belum ada data marker.');
-        return;
-      }
-
-      Object.keys(data).forEach((key: string) => {
-        const point = data[key];
-
-        if (!point || !point.coordinates) {
-          console.warn('Koordinat tidak tersedia:', key);
-          return;
-        }
-
-        // Format koordinat: latitude,longitude
-        const coordinates = String(point.coordinates)
-          .split(',')
-          .map((coordinate: string) => Number(coordinate.trim()));
-
-        const lat = coordinates[0];
-        const lng = coordinates[1];
-
-        console.log('Point:', point.name);
-        console.log('Latitude:', lat);
-        console.log('Longitude:', lng);
+      daftarToko.forEach((toko) => {
+        const parsed = this.dataService.parseCoordinates(toko.coordinates);
+        const lat = parsed.lat;
+        const lng = parsed.lng;
 
         if (
-          coordinates.length !== 2 ||
           !Number.isFinite(lat) ||
           !Number.isFinite(lng) ||
           lat < -90 ||
@@ -85,101 +122,94 @@ export class MapsPage implements OnInit, OnDestroy {
           lng < -180 ||
           lng > 180
         ) {
-          console.warn('Koordinat tidak valid:', point.coordinates);
           return;
         }
 
-        // Marker biru sederhana
-        const marker = L.marker([lat, lng], {
-          icon: this.createMarkerIcon(),
-        }).addTo(this.map);
+        const key = this.dataService.tokoKey(toko.nama);
+        const nama = toko.nama;
+        const blok = toko.blok || '-';
 
-        // Popup: Nama, Description, Edit biru dan Delete merah
+        this.spkluItems.push({
+          id: key,
+          nama,
+          kabupaten: blok,
+          konektor: 'Toko Batik',
+          daya: 0,
+          status: 'Aktif',
+          coordinates: toko.coordinates,
+          latNum: lat,
+          lngNum: lng,
+        });
+        titik.push([lat, lng]);
+
+        const marker = L.marker([lat, lng], {
+          icon: this.createMarkerIcon(WARNA_TOKO),
+        }).addTo(this.markerLayer);
+
+        // Nama toko selalu terlihat di atas marker
+        marker.bindTooltip(this.escapeHtml(nama), {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -32],
+          className: 'toko-label',
+        });
+
         const popupContent = `
           <div style="
-            width:180px;
+            width:190px;
             padding:0;
             text-align:left;
             font-family:Arial,sans-serif;
           ">
-
-            <!-- NAMA POINT -->
             <div style="
-              margin:0 0 8px 0;
-              padding:0;
-              color:#333;
+              margin:0 0 6px 0;
+              color:#222;
               font-size:15px;
-              font-weight:500;
-              line-height:1.4;
-              text-align:left;
+              font-weight:600;
+              line-height:1.35;
               overflow-wrap:anywhere;
             ">
-              ${this.escapeHtml(String(point.name ?? 'Tanpa nama'))}
+              ${this.escapeHtml(nama)}
             </div>
 
-            <!-- DESCRIPTION -->
             <div style="
               margin:0 0 10px 0;
-              padding:0;
-              color:#666;
-              font-size:13px;
-              font-weight:400;
-              line-height:1.5;
-              text-align:left;
+              color:#555;
+              font-size:12.5px;
+              line-height:1.45;
               overflow-wrap:anywhere;
-              white-space:pre-wrap;
-            ">${this.escapeHtml(
-              String(point.description ?? 'Tidak ada deskripsi')
-            )}</div>
+            ">
+              <div><b>Alamat:</b> ${this.escapeHtml(blok)}</div>
+            </div>
 
-            <!-- TOMBOL EDIT DAN DELETE -->
             <div style="
               display:flex;
               align-items:center;
               justify-content:flex-start;
               gap:12px;
-              margin:0;
-              padding:0;
             ">
-
-              <!-- EDIT BIRU -->
-              <a
-                href="/editpoint/${encodeURIComponent(key)}"
-                title="Edit"
-                aria-label="Edit"
-                style="
-                  display:inline-flex;
-                  align-items:center;
-                  justify-content:center;
-                  width:32px;
-                  height:32px;
-                  color:#1688d4;
-                  text-decoration:none;
-                "
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#1688d4"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M12 20h9"></path>
-                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
-                </svg>
-              </a>
-
-              <!-- DELETE MERAH -->
               <button
                 type="button"
-                class="delete-link"
-                data-key="${this.escapeHtml(key)}"
-                title="Delete"
-                aria-label="Delete"
+                class="lihat-batik"
+                style="
+                  border:none;
+                  background:#9285f8;
+                  color:#0e1924;
+                  font-size:12px;
+                  font-weight:700;
+                  padding:7px 14px;
+                  border-radius:999px;
+                  cursor:pointer;
+                "
+              >
+                Lihat Batik
+              </button>
+
+              <button
+                type="button"
+                class="pindah-lokasi"
+                title="Pindah lokasi"
+                aria-label="Pindah lokasi"
                 style="
                   display:inline-flex;
                   align-items:center;
@@ -189,97 +219,177 @@ export class MapsPage implements OnInit, OnDestroy {
                   padding:0;
                   border:none;
                   background:transparent;
-                  color:#e53935;
                   cursor:pointer;
                 "
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#e53935"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14H6L5 6"></path>
-                  <path d="M10 11v6"></path>
-                  <path d="M14 11v6"></path>
-                  <path d="M9 6V4h6v2"></path>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1688d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
                 </svg>
               </button>
-
             </div>
           </div>
         `;
 
         marker.bindPopup(popupContent);
 
-        // Event klik Delete
         marker.on('popupopen', (event: L.PopupEvent) => {
           const popupElement = event.popup.getElement();
 
-          const deleteButton =
-            popupElement?.querySelector<HTMLButtonElement>(
-              '.delete-link'
-            );
-
-          if (!deleteButton) {
-            return;
+          const lihatBtn = popupElement?.querySelector<HTMLButtonElement>('.lihat-batik');
+          if (lihatBtn) {
+            lihatBtn.onclick = (e: MouseEvent) => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.map.closePopup();
+              this.router.navigate(['/tabs/tab2'], { queryParams: { toko: nama } });
+            };
           }
 
-          deleteButton.onclick = async (clickEvent: MouseEvent) => {
-            clickEvent.preventDefault();
-            clickEvent.stopPropagation();
-
-            const confirmed = window.confirm(
-              `Yakin ingin menghapus titik "${point.name ?? 'Tanpa nama'}"?`
-            );
-
-            if (!confirmed) {
-              return;
-            }
-
-            deleteButton.disabled = true;
-
-            try {
-              // Hapus data dari Firebase
-              await this.dataService.deletePoint(key);
-
-              // Hapus marker yang dipilih dari peta
-              this.map.removeLayer(marker);
-
-              console.log('Titik berhasil dihapus:', key);
-            } catch (error) {
-              console.error('Gagal menghapus titik:', error);
-
-              window.alert(
-                'Gagal menghapus titik. Periksa koneksi dan Firebase.'
-              );
-
-              deleteButton.disabled = false;
-            }
-          };
+          const pindahBtn = popupElement?.querySelector<HTMLButtonElement>('.pindah-lokasi');
+          if (pindahBtn) {
+            pindahBtn.onclick = (e: MouseEvent) => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.map.closePopup();
+              this.router.navigate(['/editpoint', key], {
+                queryParams: { mode: 'toko', toko: nama },
+              });
+            };
+          }
         });
       });
 
-      // Perbaiki ukuran peta
+      this.renderBufferCircles();
+
+      // Pertama kali dibuka: peta menyesuaikan supaya semua toko terlihat
+      if (titik.length && !this.sudahFit && this.map) {
+        this.map.fitBounds(L.latLngBounds(titik), { padding: [60, 60], maxZoom: 17 });
+        this.sudahFit = true;
+      }
+
       setTimeout(() => {
         if (this.map) {
           this.map.invalidateSize();
         }
       }, 200);
-
     } catch (error) {
-      console.error('Gagal mengambil data Firebase:', error);
+      console.error('Gagal mengambil data toko:', error);
     }
   }
 
-  // Ikon marker pin biru tanpa file gambar tambahan
-  private createMarkerIcon(): L.DivIcon {
+  private renderBufferCircles(): void {
+    this.bufferLayer.clearLayers();
+    if (!this.map || this.bufferRadius <= 0) {
+      return;
+    }
+
+    this.spkluItems.forEach((item) => {
+      L.circle([item.latNum, item.lngNum], {
+        radius: this.bufferRadius,
+        color: '#2dd36f',
+        fillColor: '#2dd36f',
+        fillOpacity: 0.14,
+        weight: 1.5,
+      }).addTo(this.bufferLayer);
+    });
+  }
+
+  cekJangkauanSaya(): void {
+    if (!navigator.geolocation) {
+      window.alert('Geolocation tidak didukung di browser/perangkat ini.');
+      return;
+    }
+
+    if (this.spkluItems.length === 0) {
+      window.alert('Belum ada data toko untuk dianalisis.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const userLatLng = L.latLng(position.coords.latitude, position.coords.longitude);
+        this.lastUserLatLng = userLatLng;
+        this.computeNearestSpklu(userLatLng);
+      },
+      (err) => {
+        console.error('GPS error:', err);
+        window.alert('Gagal mengambil lokasi GPS. Pastikan izin lokasi aktif.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  private computeNearestSpklu(userLatLng: L.LatLng): void {
+    if (!this.map || this.spkluItems.length === 0) {
+      return;
+    }
+
+    let closestItem = this.spkluItems[0];
+    let minDistance = this.map.distance(userLatLng, L.latLng(closestItem.latNum, closestItem.lngNum));
+
+    for (let i = 1; i < this.spkluItems.length; i++) {
+      const candidate = this.spkluItems[i];
+      const dist = this.map.distance(userLatLng, L.latLng(candidate.latNum, candidate.lngNum));
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestItem = candidate;
+      }
+    }
+
+    const effectiveRadius = this.bufferRadius > 0 ? this.bufferRadius : 5000;
+    const inRange = minDistance <= effectiveRadius;
+
+    this.nearestResult = {
+      nama: closestItem.nama || 'Toko Terdekat',
+      kabupaten: closestItem.kabupaten,
+      daya: closestItem.daya,
+      lat: closestItem.latNum,
+      lng: closestItem.lngNum,
+      distanceMeters: minDistance,
+      distanceKm: (minDistance / 1000).toFixed(2),
+      inRange,
+    };
+
+    this.analysisLayer.clearLayers();
+
+    L.circleMarker(userLatLng, {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#1688d4',
+      fillOpacity: 1,
+    })
+      .bindPopup('Lokasi Anda')
+      .addTo(this.analysisLayer);
+
+    L.polyline(
+      [userLatLng, L.latLng(closestItem.latNum, closestItem.lngNum)],
+      {
+        color: inRange ? '#2dd36f' : '#eb445a',
+        weight: 3,
+        dashArray: '6, 6',
+      }
+    ).addTo(this.analysisLayer);
+
+    this.map.fitBounds(
+      L.latLngBounds([userLatLng, L.latLng(closestItem.latNum, closestItem.lngNum)]),
+      { padding: [50, 50] }
+    );
+  }
+
+  clearAnalysis(): void {
+    this.nearestResult = null;
+    this.lastUserLatLng = null;
+    this.analysisLayer.clearLayers();
+  }
+
+  openGoogleMapsRoute(result: NearestAnalysisResult): void {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${result.lat},${result.lng}`;
+    window.open(url, '_blank');
+  }
+
+  private createMarkerIcon(fillColor = '#3288cf'): L.DivIcon {
     return L.divIcon({
       className: '',
       html: `
@@ -291,7 +401,7 @@ export class MapsPage implements OnInit, OnDestroy {
         >
           <path
             d="M12.5 33 C10 27 1 17 1 12.5 A11.5 11.5 0 1 1 24 12.5 C24 17 15 27 12.5 33Z"
-            fill="#3288cf"
+            fill="${fillColor}"
           />
           <circle
             cx="12.5"
@@ -307,7 +417,6 @@ export class MapsPage implements OnInit, OnDestroy {
     });
   }
 
-  // Mengamankan teks HTML
   private escapeHtml(value: string): string {
     return value.replace(/[&<>"']/g, (character) => {
       const entities: Record<string, string> = {
@@ -322,25 +431,8 @@ export class MapsPage implements OnInit, OnDestroy {
     });
   }
 
-  // Fungsi deletePoint tetap tersedia
-  async deletePoint(
-    key: string,
-    latLng: L.LatLng | undefined
-  ): Promise<void> {
-    await this.dataService.deletePoint(key);
-
-    if (latLng) {
-      this.map.eachLayer((layer) => {
-        if (layer instanceof L.Marker) {
-          if (layer.getLatLng().equals(latLng)) {
-            this.map.removeLayer(layer);
-          }
-        }
-      });
-    }
-  }
-
   ngOnDestroy(): void {
+    this.ro?.disconnect();
     if (this.map) {
       this.map.remove();
     }

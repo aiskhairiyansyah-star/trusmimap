@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { NavController } from '@ionic/angular';
 
 @Component({
   selector: 'app-tabs',
@@ -7,7 +8,11 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class TabsPage {
+  private navCtrl = inject(NavController);
 
   constructor() {}
 
+  openCreatePoint(): void {
+    this.navCtrl.navigateForward('/createpoint');
+  }
 }

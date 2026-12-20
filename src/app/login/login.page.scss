@@ -1,75 +1,133 @@
-.card-section {
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    background: linear-gradient(135deg,
-            #adc3f1 0%,
-            #f3f094 45%,
-            #72567f 100%);
-    padding: 20px;
-    box-sizing: border-box;
+.login-editorial {
+  --background: #0b141e;
+  position: relative;
 }
 
-ion-card {
-    width: 100%;
-    max-width: 420px;
-    margin: 0;
-    border-radius: 28px;
-    background: #f4e6e6;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+/* Memaksa area scroll Ionic penuh setinggi layar */
+.login-editorial::part(scroll) {
+  position: relative;
+  min-height: 100%;
+  padding: 0;
 }
 
-ion-card-header {
-    padding: 30px 25px 18px;
-    text-align: center;
+/* Class disamakan dengan <img class="hero-backdrop-img"> di HTML */
+.hero-backdrop-img {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
+  filter: saturate(0.95) contrast(1.04);
 }
 
-ion-card-title {
-    font-size: 30px;
+.hero-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 30, 0.25) 0%,
+    rgba(11, 20, 30, 0.52) 45%,
+    rgba(11, 20, 30, 0.9) 100%
+  );
+}
+
+.login-stack {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 28px 20px 36px;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.brand-lockup {
+  text-align: center;
+  color: #f8f4ec;
+  max-width: 420px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+
+  .kicker {
+    display: inline-block;
+    font-size: 10px;
     font-weight: 700;
-    color: #111827;
-    letter-spacing: 0.5px;
-}
+    letter-spacing: 2.2px;
+    color: #f3d27a;
+    margin-bottom: 8px;
+  }
 
-ion-card-subtitle {
-    margin-top: 10px;
-    color: #6b7280;
-    font-size: 14px;
+  h1 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 34px;
+    letter-spacing: 4px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: rgba(248, 244, 236, 0.9);
     letter-spacing: 0.3px;
+  }
 }
 
-ion-card-content {
-    padding: 12px 25px 25px;
+.auth-sheet {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(14, 25, 36, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 155, 39, 0.38);
+  border-radius: 24px;
+  padding: 20px 18px 14px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-ion-item {
-    --background: #f9fafb;
-    --color: #111827;
-    --border-radius: 16px;
-    --padding-start: 16px;
-    margin-bottom: 16px;
-    border-radius: 16px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+.auth-field {
+  --background: rgba(255, 255, 255, 0.06);
+  --color: #f8f4ec;
+  --placeholder-color: #9fb0be;
+  --highlight-color-focused: #c59b27;
+  --padding-start: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 ion-input {
-    --color: #111827;
-    --placeholder-color: #9ca3af;
-    --highlight-color-focused: #c9a227;
+  --color: #f8f4ec;
+  --placeholder-color: #9fb0be;
+  --highlight-color-focused: #c59b27;
 }
 
-ion-button {
-    margin-top: 18px;
-    --background: #111827;
-    --background-hover: #1f2937;
-    --color: #ffffff;
-    --border-radius: 16px;
-    height: 50px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.25);
+.btn-editorial {
+  --background: #9285f8;
+  --background-hover: #b38b1e;
+  --color: #0e2030;
+  --border-radius: 14px;
+  height: 48px;
+  margin-top: 6px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  box-shadow: 0 10px 24px rgba(197, 155, 39, 0.28);
+}
+
+.btn-register {
+  --color: #f3d27a;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  margin-top: 0;
 }

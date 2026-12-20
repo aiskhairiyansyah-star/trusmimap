@@ -1,4 +1,3 @@
-
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
@@ -6,7 +5,7 @@ import { EditpointPage } from './editpoint.page';
 
 const routes: Routes = [
   {
-    path: ':key',
+    path: '',
     component: EditpointPage
   }
 ];

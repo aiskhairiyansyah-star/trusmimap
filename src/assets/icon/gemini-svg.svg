@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e293d" />
+      <stop offset="55%" stop-color="#143a52" />
+      <stop offset="100%" stop-color="#22577a" />
+    </linearGradient>
+    <pattern id="awan" width="180" height="90" patternUnits="userSpaceOnUse">
+      <path d="M0 75 Q30 20 75 45 Q115 10 155 42 Q172 55 180 75" fill="none" stroke="#3c82a8" stroke-width="5" opacity="0.45" />
+      <path d="M-15 85 Q25 32 72 56 Q116 24 156 54 Q175 68 195 85" fill="none" stroke="#c59b27" stroke-width="2.2" opacity="0.4" />
+      <path d="M15 62 Q40 34 74 49 Q106 28 138 50" fill="none" stroke="#90c2dc" stroke-width="2.5" opacity="0.32" />
+    </pattern>
+  </defs>
+  <rect width="900" height="420" fill="url(#bg)" />
+  <rect width="900" height="420" fill="url(#awan)" />
+</svg>

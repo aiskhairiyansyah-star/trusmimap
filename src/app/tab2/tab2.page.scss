@@ -1,0 +1,279 @@
+.batik-toolbar {
+  --background: #0e293d;
+  --color: #f8f4ec;
+  border-bottom: 1px solid rgba(146, 133, 248, 0.45);
+}
+
+.tab2-bg {
+  --background: #f8f4ec;
+}
+
+.top-controls {
+  padding: 12px 12px 6px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #f8f4ec;
+  border-bottom: 1px solid rgba(20, 58, 82, 0.08);
+}
+
+.harga-search {
+  --background: #ffffff;
+  --color: #143a52;
+  --border-radius: 12px;
+  padding: 0 0 8px;
+}
+
+.filter-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-chip {
+    flex: 0 0 auto;
+    border: 1px solid rgba(20, 58, 82, 0.2);
+    background: #ffffff;
+    color: #143a52;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &.active {
+      background: #9285f8;
+      color: #0e1924;
+      border-color: #9285f8;
+    }
+  }
+}
+
+/* Bar "Filter: ... Maps Edit Toko Reset" */
+.active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 2px 4px;
+  font-size: 12px;
+  color: #143a52;
+
+  strong {
+    color: #0e293d;
+    font-weight: 800;
+  }
+
+  .active-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .maps-toko {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: #9285f8;
+    color: #0e1924;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .edit-toko {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: #0e293d;
+    color: #f8f4ec;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .reset-link {
+    flex: 0 0 auto;
+    border: 1px solid #c0392b;
+    background: #ffffff;
+    color: #c0392b;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+}
+
+.catalog-grid {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.product-card {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 58, 82, 0.12);
+  box-shadow: 0 6px 16px rgba(20, 58, 82, 0.06);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+
+  .img-wrap {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: #eef4f8;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #0e293d;
+      color: #f8f4ec;
+
+      &.nonaktif {
+        background: rgba(14, 25, 36, 0.78);
+        color: #e5e7eb;
+      }
+
+      &.terbaru {
+        background: #1f7a4c;
+        color: #ffffff;
+      }
+
+      &.habis {
+        background: rgba(14, 25, 36, 0.78);
+        color: #e5e7eb;
+      }
+    }
+  }
+
+  .product-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    .akun-kecil {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #5b4bd6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nama-produk {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #143a52;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .varian-text {
+      font-size: 10.5px;
+      color: #6b7f8e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .harga-text {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0e293d;
+    }
+
+    .card-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+
+      .act-btn {
+        flex: 1;
+        border: 1px solid rgba(20, 58, 82, 0.16);
+        background: #f4f7fa;
+        color: #143a52;
+        border-radius: 8px;
+        padding: 5px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+
+        &.danger {
+          flex: 0 0 auto;
+          padding: 5px 8px;
+          color: #b91c1c;
+          border-color: rgba(185, 28, 28, 0.25);
+          background: #fef2f2;
+        }
+      }
+    }
+  }
+}
+
+.state-box,
+.empty-state {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #143a52;
+
+  .btn-tambah {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    background: #9285f8;
+    color: #0e1924;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}

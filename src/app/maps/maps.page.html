@@ -1,15 +1,93 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar class="batik-toolbar">
     <ion-buttons slot="end">
-      <ion-button routerLink="/createpoint">
+      <ion-button routerLink="/createpoint" aria-label="Tambah Batik">
         <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
 
-    <ion-title>maps</ion-title>
+    <ion-title>TrusmiMap - Peta Toko Batik</ion-title>
+  </ion-toolbar>
+
+  <!-- Kontrol Radius Jangkauan & Cek Posisi GPS -->
+  <ion-toolbar color="light">
+    <ion-item lines="none">
+      <ion-label>Radius Jangkauan</ion-label>
+      <ion-select
+        [(ngModel)]="bufferRadius"
+        (ionChange)="onBufferChange()"
+        interface="popover"
+      >
+        <ion-select-option [value]="0">Nonaktif</ion-select-option>
+        <ion-select-option [value]="2000">2 km</ion-select-option>
+        <ion-select-option [value]="5000">5 km</ion-select-option>
+        <ion-select-option [value]="10000">10 km</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-buttons slot="end" class="ion-padding-end">
+      <ion-button size="small" fill="solid" color="primary" (click)="cekJangkauanSaya()">
+        <ion-icon slot="start" name="locate-outline"></ion-icon>
+        Cek GPS
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div id="map" style="height: 100%;"></div>
+  <div id="map" style="height: 100%; width: 100%;"></div>
+
+  <!-- Legenda Marker -->
+  <div
+    *ngIf="!nearestResult"
+    style="
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 8px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      font-size: 11.5px;
+      color: #333;
+      line-height: 1.5;
+    "
+  >
+    <div style="font-weight: 600; margin-bottom: 2px;">Toko Batik</div>
+    <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#9285f8;margin-right:6px;"></span>Lokasi toko</div>
+  </div>
+
+  <!-- Kartu Hasil Analisis Jangkauan Terdekat -->
+  <ion-card
+    *ngIf="nearestResult"
+    style="position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 999; margin: 0;"
+  >
+    <ion-card-content style="padding: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <div>
+          <div style="font-weight: 600; font-size: 14px;">
+            Terdekat: {{ nearestResult.nama }}
+          </div>
+          <div style="font-size: 12px; color: #555; margin-top: 2px;">
+            Jarak: <b>{{ nearestResult.distanceKm }} km</b>
+            <span *ngIf="nearestResult.daya"> • {{ nearestResult.daya }} kW</span>
+          </div>
+        </div>
+
+        <ion-badge [color]="nearestResult.inRange ? 'success' : 'danger'">
+          {{ nearestResult.inRange ? 'Dalam Jangkauan' : 'Luar Jangkauan' }}
+        </ion-badge>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+        <ion-button size="small" fill="outline" color="medium" (click)="clearAnalysis()">
+          Tutup
+        </ion-button>
+        <ion-button size="small" fill="solid" color="success" (click)="openGoogleMapsRoute(nearestResult)">
+          Rute Maps
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
 </ion-content>

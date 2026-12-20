@@ -1,27 +1,50 @@
-<ion-content [fullscreen]="true">
-  <div class="card-section">
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Login</ion-card-title>
-        <ion-card-subtitle>Use your credentials to
-          login</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item>
-          <ion-input label="Email" labelPlacement="floating" placeholder="Enter your
-email" type="email" [(ngModel)]="email"></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-input type="password" label="Password" labelPlacement="floating" placeholder="Enter your
-password" [(ngModel)]="password">
-            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-          </ion-input>
-        </ion-item>
-        <ion-button expand="block" (click)="login()">Login</ion-button>
-        <ion-button expand="block" fill="clear" routerLink="/register">
-          Create a new account
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
+<ion-content [fullscreen]="true" class="login-editorial">
+  <img
+    class="hero-backdrop-img"
+    src="assets/icon/desain_mega.jpg"
+    alt="Motif Batik Cirebon"
+  />
+  <div class="hero-scrim"></div>
+
+  <div class="login-stack">
+    <div class="brand-lockup">
+      <span class="kicker">CIREBON HERITAGE GIS</span>
+      <h1>TRUSMIMAP</h1>
+      <p>Tradition Reimagined, Heritage Preserved</p>
+    </div>
+
+    <div class="auth-sheet">
+      <ion-item lines="none" class="auth-field">
+        <ion-input
+          label="Email"
+          labelPlacement="floating"
+          placeholder="Enter your email"
+          type="email"
+          [(ngModel)]="email"
+          autocomplete="email"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="none" class="auth-field">
+        <ion-input
+          type="password"
+          label="Password"
+          labelPlacement="floating"
+          placeholder="Enter your password"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+        >
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+      </ion-item>
+
+      <ion-button expand="block" class="btn-editorial" (click)="login()">
+        Login
+      </ion-button>
+
+      <ion-button expand="block" fill="clear" class="btn-register" routerLink="/register">
+        Create a new account
+      </ion-button>
+    </div>
   </div>
 </ion-content>

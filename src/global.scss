@@ -25,8 +25,9 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/* Leaflet css; */
-@import "leaflet/dist/leaflet.css"; 
+/* Leaflet css */
+@import "leaflet/dist/leaflet.css";
+
 /**
  * Ionic Dark Mode
  * -----------------------------------------------------
@@ -36,5 +37,56 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ============================================================================
+ * TrusmiMap — Palet Mega Mendung, Sogan & Kain Mori
+ * ============================================================================ */
+:root {
+  --trusmi-navy: #143a52;
+  --trusmi-navy-dark: #0e293d;
+  --trusmi-blue: #2d6a8e;
+  --trusmi-gold: #c59b27;
+  --trusmi-gold-light: #f3d27a;
+  --trusmi-mori: #f8f4ec;
+  --trusmi-ink: #132533;
+  --trusmi-muted: #566b7a;
+
+  --ion-color-primary: #143a52;
+  --ion-color-primary-rgb: 20, 58, 82;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #113348;
+  --ion-color-primary-tint: #2c4e63;
+
+  --ion-color-secondary: #2d6a8e;
+  --ion-color-secondary-rgb: 45, 106, 142;
+  --ion-color-secondary-contrast: #ffffff;
+
+  --ion-color-tertiary: #c59b27;
+  --ion-color-tertiary-rgb: 197, 155, 39;
+  --ion-color-tertiary-contrast: #0e293d;
+
+  --ion-color-success: #2e7d32;
+  --ion-color-danger: #b71c1c;
+}
+
+body {
+  background: var(--trusmi-mori);
+  color: var(--trusmi-ink);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+ion-tab-bar {
+  --background: #0e293d;
+  --color: #9bb8cb;
+  --color-selected: #f3d27a;
+  border-top: 1px solid rgba(197, 155, 39, 0.35);
+}
+
+/* Rapikan popup Leaflet agar menyatu dengan nuansa batik */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid rgba(20, 58, 82, 0.18);
+  box-shadow: 0 12px 28px rgba(14, 41, 61, 0.24);
+}
