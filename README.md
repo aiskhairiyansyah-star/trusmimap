@@ -109,8 +109,5 @@ firebase deploy --only hosting
 
 | | |
 |---|---|
-| Nama | [ISI: nama lengkap] |
-| NIM | [ISI] |
-| Program Studi | [ISI] |
-| Mata Kuliah | Pemrograman Geospasial Perangkat Bergerak (PGPBL) |
-| Kegiatan | Produk Akhir Responsi Praktikum PGPBL 2026 |
+| Nama |Ais Khairiyansyah|
+| NIM |24/534465/SV/24045|
