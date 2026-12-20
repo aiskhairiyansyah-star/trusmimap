@@ -77,15 +77,15 @@ Data disimpan di Firebase sehingga perubahan data langsung tampil tanpa perlu me
 
 ## Tangkapan Layar
 
-| Profil | Informasi Batik |
-|---|---|
-| ![Profil]<img width="135" height="251" alt="image" src="https://github.com/user-attachments/assets/4702ca41-68ae-4f10-8a7b-2c4e12a648d8" /> <img width="134" height="225" alt="image" src="https://github.com/user-attachments/assets/2f5ad1d9-f539-4c03-a24e-bec7b833b7df" />
+<img width="135" height="251" alt="image" src="https://github.com/user-attachments/assets/4702ca41-68ae-4f10-8a7b-2c4e12a648d8" /> <img width="134" height="225" alt="image" src="https://github.com/user-attachments/assets/2f5ad1d9-f539-4c03-a24e-bec7b833b7df" /> <img width="135" height="245" alt="image" src="https://github.com/user-attachments/assets/8ad61c04-b21e-48f3-b5e1-ced6786ea7c8" /> <img width="134" height="246" alt="image" src="https://github.com/user-attachments/assets/e7744434-0949-4c93-8fe1-3d72e94e1050" /> <img width="137" height="253" alt="image" src="https://github.com/user-attachments/assets/701d10e7-2d94-4dda-a7ff-30d93945b4fb" /> <img width="134" height="247" alt="image" src="https://github.com/user-attachments/assets/8a91e4d9-720c-41d9-a403-781a085e4c8e" /> <img width="134" height="247" alt="image" src="https://github.com/user-attachments/assets/b23b7f82-414e-4df6-bf20-eddb9dbce477" /> <img width="131" height="251" alt="image" src="https://github.com/user-attachments/assets/25d6cf7a-c34e-4dd0-a2b4-a7170a586915" /> <img width="138" height="245" alt="image" src="https://github.com/user-attachments/assets/a791a8e7-9366-4d24-9fc0-93de3f49264b" /> <img width="141" height="262" alt="image" src="https://github.com/user-attachments/assets/93f22555-7e67-44b1-b95d-734ce0947254" />
 
- | ![Informasi Batik](docs/informasi-batik.png) |
 
-| Tambah Data | Peta |
-|---|---|
-| ![Tambah Data](docs/tambah.png) | ![Peta](docs/maps.png) |
+
+
+
+
+
+
 
 ---
 
