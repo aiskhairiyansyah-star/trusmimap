@@ -69,8 +69,7 @@ src/
 | Lokasi dan informasi batik | Google Maps |
 | Koordinat titik | Diambil dari peta saat menambah data |
 | Peta dasar | OpenStreetMap contributors lewat Leaflet |
-| Gambar | <img width="134" height="225" alt="image" src="https://github.com/user-attachments/assets/4a043587-b6a9-4893-a27c-37a1404642ab" />
- |
+
 
 Data disimpan di Firebase sehingga perubahan data langsung tampil tanpa perlu membangun ulang aplikasi.
 
@@ -80,7 +79,9 @@ Data disimpan di Firebase sehingga perubahan data langsung tampil tanpa perlu me
 
 | Profil | Informasi Batik |
 |---|---|
-| ![Profil](docs/profil.png) | ![Informasi Batik](docs/informasi-batik.png) |
+| ![Profil]<img width="135" height="251" alt="image" src="https://github.com/user-attachments/assets/4702ca41-68ae-4f10-8a7b-2c4e12a648d8" /> <img width="134" height="225" alt="image" src="https://github.com/user-attachments/assets/2f5ad1d9-f539-4c03-a24e-bec7b833b7df" />
+
+ | ![Informasi Batik](docs/informasi-batik.png) |
 
 | Tambah Data | Peta |
 |---|---|
