@@ -66,10 +66,10 @@ src/
 
 | Data | Sumber |
 |---|---|
-| Lokasi dan informasi batik | [ISI: survei lapangan / Google Maps / data buatan sendiri] |
-| Koordinat titik | [ISI: diambil dari peta saat menambah data] |
-| Peta dasar | OpenStreetMap contributors lewat Leaflet [ISI: ganti jika memakai peta dasar lain] |
-| Gambar | [ISI: dokumentasi pribadi / sumber gambar] |
+| Lokasi dan informasi batik | Google Maps |
+| Koordinat titik | Diambil dari peta saat menambah data |
+| Peta dasar | OpenStreetMap contributors lewat Leaflet |
+| Gambar |  |
 
 Data disimpan di Firebase sehingga perubahan data langsung tampil tanpa perlu membangun ulang aplikasi.
 
